@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CyberLabAI.API/CyberLabAI.API.csproj" />
+    <Project Path="src/CyberLabAI.Application/CyberLabAI.Application.csproj" />
+    <Project Path="src/CyberLabAI.Domain/CyberLabAI.Domain.csproj" />
+    <Project Path="src/CyberLabAI.Infrastructure/CyberLabAI.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CyberLabAI.API.Tests/CyberLabAI.API.Tests.csproj" />
+    <Project Path="tests/CyberLabAI.Application.Tests/CyberLabAI.Application.Tests.csproj" />
+    <Project Path="tests/CyberLabAI.Domain.Tests/CyberLabAI.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

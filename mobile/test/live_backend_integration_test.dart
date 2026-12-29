@@ -1,0 +1,119 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:cyberlab_ai_mobile/core/network/dio_client.dart';
+import 'package:cyberlab_ai_mobile/core/storage/secure_token_storage.dart';
+import 'package:cyberlab_ai_mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:cyberlab_ai_mobile/features/dashboard/data/dashboard_repository.dart';
+import 'package:cyberlab_ai_mobile/features/profile/data/profile_repository.dart';
+import 'package:cyberlab_ai_mobile/features/profile/domain/entities/user_profile.dart';
+
+class _TestSecureStorage implements TokenStorage {
+  String? _value;
+
+  @override
+  Future<void> saveRefreshToken(String refreshToken) async {
+    _value = refreshToken;
+  }
+
+  @override
+  Future<String?> readRefreshToken() async => _value;
+
+  @override
+  Future<void> clearRefreshToken() async {
+    _value = null;
+  }
+}
+
+void main() {
+  const liveApiBaseUrl = String.fromEnvironment('LIVE_API_BASE_URL', defaultValue: '');
+
+  test(
+    'Real backend end-to-end flow: register, login, dashboard, profile, refresh rotation, logout',
+    () async {
+      final tokenStorage = _TestSecureStorage();
+      final accessTokenStore = AccessTokenStore();
+      var sessionExpiredCalled = false;
+
+      final dio = DioClientFactory.create(
+        accessTokenStore: accessTokenStore,
+        tokenStorage: tokenStorage,
+        baseUrl: liveApiBaseUrl,
+        onSessionExpired: () => sessionExpiredCalled = true,
+      );
+
+      final authRepo = AuthRepositoryImpl(
+        dio: dio,
+        accessTokenStore: accessTokenStore,
+        tokenStorage: tokenStorage,
+      );
+      final dashboardRepo = DashboardRepositoryImpl(dio);
+      final profileRepo = ProfileRepositoryImpl(dio);
+
+      final uniqueEmail = 'flutter.${DateTime.now().microsecondsSinceEpoch}@cyberlab.ai';
+      const password = 'CyberLab!MobileTest2026';
+
+      // 1. Registration
+      final registered = await authRepo.register(
+        email: uniqueEmail,
+        password: password,
+        confirmPassword: password,
+        firstName: 'Meera',
+        lastName: 'Sundar',
+        displayName: 'Meera S.',
+      );
+      expect(registered.accessToken, isNotEmpty);
+      expect(registered.refreshToken, isNotEmpty);
+      expect(await tokenStorage.readRefreshToken(), equals(registered.refreshToken));
+
+      // 2. Login
+      final loggedIn = await authRepo.login(email: uniqueEmail, password: password);
+      expect(loggedIn.user.email, equals(uniqueEmail));
+      expect(loggedIn.user.roles, contains('PublicUser'));
+      final initialRefreshToken = await tokenStorage.readRefreshToken();
+      expect(initialRefreshToken, isNotNull);
+
+      // 3. Dashboard Loading (real SQL Server data)
+      final dashboard = await dashboardRepo.fetchSummary();
+      expect(dashboard.displayName, equals('Meera S.'));
+      expect(dashboard.roles, contains('PublicUser'));
+      expect(dashboard.recentActivities, isNotEmpty);
+
+      // 4. Profile Retrieval & Update
+      final profile = await profileRepo.fetchProfile();
+      expect(profile.email, equals(uniqueEmail));
+
+      final updatedProfile = await profileRepo.updateProfile(
+        const UpdateProfileInput(
+          firstName: 'Meera',
+          lastName: 'Sundar',
+          displayName: 'Meera Cyber',
+          organization: 'CyberLab AI',
+          jobTitle: 'Mobile Security Engineer',
+          countryCode: 'IN',
+        ),
+      );
+      expect(updatedProfile.displayName, equals('Meera Cyber'));
+      expect(updatedProfile.organization, equals('CyberLab AI'));
+      expect(updatedProfile.countryCode, equals('IN'));
+
+      // 5. Automatic Refresh Token Rotation via AuthInterceptor on 401
+      accessTokenStore.setToken('expired.invalid.jwt');
+      final dashboardAfterAutoRefresh = await dashboardRepo.fetchSummary();
+      expect(dashboardAfterAutoRefresh.displayName, equals('Meera Cyber'));
+
+      final rotatedRefreshToken = await tokenStorage.readRefreshToken();
+      expect(rotatedRefreshToken, isNotNull);
+      expect(rotatedRefreshToken, isNot(equals(initialRefreshToken)));
+      expect(sessionExpiredCalled, isFalse);
+
+      // 6. Logout & Token Revocation
+      await authRepo.logout();
+      expect(accessTokenStore.token, isNull);
+      expect(await tokenStorage.readRefreshToken(), isNull);
+      expect(await authRepo.restoreSession(), isNull);
+    },
+    skip: liveApiBaseUrl.isEmpty
+        ? 'Pass --dart-define=LIVE_API_BASE_URL=http://127.0.0.1:5000/api to run live backend tests.'
+        : false,
+  );
+}

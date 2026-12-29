@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "dart-code.flutter",
+    "dart-code.dart-code",
+    "editorconfig.editorconfig",
+    "ms-mssql.mssql"
+  ]
+}

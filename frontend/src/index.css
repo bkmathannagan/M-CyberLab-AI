@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  /* Light theme tokens */
+  --cl-bg: #f8fafc;
+  --cl-bg-elevated: #f1f5f9;
+  --cl-card: #ffffff;
+  --cl-border: #e2e8f0;
+  --cl-primary: #7c3aed;
+  --cl-primary-hover: #6d28d9;
+  --cl-accent: #16a34a;
+  --cl-text: #0f172a;
+  --cl-secondary: #475569;
+  --cl-danger: #dc2626;
+}
+
+.dark {
+  /* CyberLab AI dark branding palette */
+  --cl-bg: #0b1120;
+  --cl-bg-elevated: #0f172a;
+  --cl-card: #151f32;
+  --cl-border: #23304a;
+  --cl-primary: #8b5cf6;
+  --cl-primary-hover: #7c3aed;
+  --cl-accent: #22c55e;
+  --cl-text: #f8fafc;
+  --cl-secondary: #94a3b8;
+  --cl-danger: #ef4444;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cl-bg);
+    color: var(--cl-text);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.bg-cl-bg {
+  background-color: var(--cl-bg);
+}
+.bg-cl-elevated {
+  background-color: var(--cl-bg-elevated);
+}
+.bg-cl-card {
+  background-color: var(--cl-card);
+}
+.border-cl {
+  border-color: var(--cl-border);
+}
+.text-cl-text {
+  color: var(--cl-text);
+}
+.text-cl-secondary {
+  color: var(--cl-secondary);
+}
+.text-cl-primary {
+  color: var(--cl-primary);
+}
+.text-cl-accent {
+  color: var(--cl-accent);
+}
+.bg-cl-primary {
+  background-color: var(--cl-primary);
+}
+.bg-cl-accent {
+  background-color: var(--cl-accent);
+}

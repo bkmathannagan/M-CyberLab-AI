@@ -1,0 +1,9 @@
+{
+  "editor.formatOnSave": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "dotnet.defaultSolution": "backend/CyberLabAI.slnx",
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
+  "dart.lineLength": 100
+}
