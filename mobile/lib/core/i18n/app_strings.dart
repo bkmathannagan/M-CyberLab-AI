@@ -18,6 +18,8 @@ class AppStrings {
   // Navigation
   String get navDashboard => isTamil ? 'முகப்பு' : 'Dashboard';
   String get navCourses => isTamil ? 'பாடநெறிகள்' : 'Courses';
+  String get navLabs => isTamil ? 'ஆய்வகங்கள்' : 'Labs';
+  String get navQuizzes => isTamil ? 'வினாடி வினா' : 'Quizzes';
   String get navProfile => isTamil ? 'சுயவிவரம்' : 'Profile';
   String get navSettings => isTamil ? 'அமைப்புகள்' : 'Settings';
 

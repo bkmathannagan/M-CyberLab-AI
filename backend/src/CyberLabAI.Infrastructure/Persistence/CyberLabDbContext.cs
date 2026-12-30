@@ -20,6 +20,12 @@ public sealed class CyberLabDbContext(DbContextOptions<CyberLabDbContext> option
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
     public DbSet<LessonProgress> LessonProgresses => Set<LessonProgress>();
+    public DbSet<Quiz> Quizzes => Set<Quiz>();
+    public DbSet<QuizQuestion> QuizQuestions => Set<QuizQuestion>();
+    public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<PracticeLab> PracticeLabs => Set<PracticeLab>();
+    public DbSet<LabTask> LabTasks => Set<LabTask>();
+    public DbSet<LabSession> LabSessions => Set<LabSession>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

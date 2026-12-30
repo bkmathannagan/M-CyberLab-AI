@@ -55,6 +55,8 @@ public sealed partial class CyberLabDbContextInitializer(
             await SeedRolesAsync();
             await SeedDefaultUsersAsync(cancellationToken);
             await SeedStarterCoursesAsync(cancellationToken);
+            await SeedStarterQuizzesAsync(cancellationToken);
+            await SeedStarterLabsAsync(cancellationToken);
         }
         finally
         {
@@ -293,6 +295,230 @@ public sealed partial class CyberLabDbContextInitializer(
         LogSeededStarterCourses(logger, starterCourses.Count);
     }
 
+    private async Task SeedStarterQuizzesAsync(CancellationToken cancellationToken)
+    {
+        if (await dbContext.Quizzes.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var instructor = await userManager.FindByEmailAsync("instructor@cyberlab.ai");
+        var netCourse = await dbContext.Courses.FirstOrDefaultAsync(c => c.Slug == "network-security-fundamentals", cancellationToken);
+        var owaspCourse = await dbContext.Courses.FirstOrDefaultAsync(c => c.Slug == "owasp-top-10-web-application-defense", cancellationToken);
+
+        var quizzes = new List<Quiz>
+        {
+            new()
+            {
+                CourseId = netCourse?.Id,
+                Title = "Network Defense & Protocol Security Quiz",
+                Description = "Assess your understanding of OSI threat surfaces, firewall segmentation, and packet triage.",
+                Category = "Network Security",
+                Difficulty = "Beginner",
+                PassingScorePercentage = 70,
+                TimeLimitMinutes = 10,
+                IsPublished = true,
+                InstructorId = instructor?.Id,
+                Questions =
+                [
+                    new QuizQuestion
+                    {
+                        OrderIndex = 1,
+                        Prompt = "Which firewall posture minimizes lateral movement and accidental service exposure?",
+                        OptionA = "Allow-all ingress with manual blocklists",
+                        OptionB = "Default-deny ingress and egress with explicit allow rules",
+                        OptionC = "Disabling stateful inspection for lower latency",
+                        OptionD = "Flat subnet shared by web and database servers",
+                        CorrectOption = "B",
+                        Explanation = "Default-deny rules ensure only explicitly authorized flows are permitted between segmented zones."
+                    },
+                    new QuizQuestion
+                    {
+                        OrderIndex = 2,
+                        Prompt = "Which OSI layer is primarily targeted by ARP spoofing attacks?",
+                        OptionA = "Layer 2 (Data Link)",
+                        OptionB = "Layer 4 (Transport)",
+                        OptionC = "Layer 6 (Presentation)",
+                        OptionD = "Layer 7 (Application)",
+                        CorrectOption = "A",
+                        Explanation = "ARP resolves IPv4 addresses to MAC addresses at Layer 2, making local broadcast domains vulnerable to ARP spoofing."
+                    },
+                    new QuizQuestion
+                    {
+                        OrderIndex = 3,
+                        Prompt = "Unusually long, high-entropy DNS subdomain queries are a common indicator of which technique?",
+                        OptionA = "SQL Injection",
+                        OptionB = "DNS Tunneling / C2 Exfiltration",
+                        OptionC = "Cross-Site Request Forgery",
+                        OptionD = "Buffer Overflow",
+                        CorrectOption = "B",
+                        Explanation = "Attackers encode command-and-control or exfiltrated data inside high-entropy DNS labels to bypass HTTP proxies."
+                    }
+                ]
+            },
+            new()
+            {
+                CourseId = owaspCourse?.Id,
+                Title = "OWASP Top 10 & Auth Hardening Quiz",
+                Description = "Validate your mastery of SQL injection defense, JWT hardening, and CSRF protection.",
+                Category = "Application Security",
+                Difficulty = "Intermediate",
+                PassingScorePercentage = 70,
+                TimeLimitMinutes = 15,
+                IsPublished = true,
+                InstructorId = instructor?.Id,
+                Questions =
+                [
+                    new QuizQuestion
+                    {
+                        OrderIndex = 1,
+                        Prompt = "What is the primary defense against SQL injection in Entity Framework Core / ADO.NET?",
+                        OptionA = "Stripping quotes with string.Replace",
+                        OptionB = "Parameterized queries / LINQ expressions",
+                        OptionC = "Base64 encoding user input",
+                        OptionD = "Client-side regex validation only",
+                        CorrectOption = "B",
+                        Explanation = "Parameterized queries separate SQL code from user-supplied data so input is never parsed as executable SQL."
+                    },
+                    new QuizQuestion
+                    {
+                        OrderIndex = 2,
+                        Prompt = "Where should a browser SPA store long-lived refresh tokens to protect them from XSS theft?",
+                        OptionA = "window.localStorage",
+                        OptionB = "window.sessionStorage",
+                        OptionC = "HttpOnly, Secure, SameSite=Strict cookies",
+                        OptionD = "URL query parameters",
+                        CorrectOption = "C",
+                        Explanation = "HttpOnly cookies are inaccessible to JavaScript, preventing XSS payloads from exfiltrating refresh tokens."
+                    },
+                    new QuizQuestion
+                    {
+                        OrderIndex = 3,
+                        Prompt = "What should the backend do immediately when a previously rotated refresh token is replayed?",
+                        OptionA = "Issue a new access token anyway",
+                        OptionB = "Ignore the request and keep newer tokens active",
+                        OptionC = "Revoke the entire refresh token family immediately",
+                        OptionD = "Extend the token expiration",
+                        CorrectOption = "C",
+                        Explanation = "Replay of a rotated token indicates possible token theft; revoking the entire token family terminates both attacker and compromised sessions."
+                    }
+                ]
+            }
+        };
+
+        dbContext.Quizzes.AddRange(quizzes);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        LogSeededStarterQuizzes(logger, quizzes.Count);
+    }
+
+    private async Task SeedStarterLabsAsync(CancellationToken cancellationToken)
+    {
+        if (await dbContext.PracticeLabs.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var instructor = await userManager.FindByEmailAsync("instructor@cyberlab.ai");
+        var netCourse = await dbContext.Courses.FirstOrDefaultAsync(c => c.Slug == "network-security-fundamentals", cancellationToken);
+        var owaspCourse = await dbContext.Courses.FirstOrDefaultAsync(c => c.Slug == "owasp-top-10-web-application-defense", cancellationToken);
+
+        var labs = new List<PracticeLab>
+        {
+            new()
+            {
+                CourseId = netCourse?.Id,
+                Title = "Firewall Rule Hardening & Port Triage",
+                Slug = "firewall-rule-hardening-port-triage",
+                Summary = "Audit exposed perimeter ports, design a deny-by-default rule set, and capture the hardening flag.",
+                ScenarioMarkdown = "# Lab Scenario: Perimeter Port Triage\n\nA newly deployed staging server accidentally exposed TCP ports `22`, `1433`, and `8080` to `0.0.0.0/0`.\n\n**Objective:**\n1. Review the exposed port table and identify which ports must be restricted to internal subnets.\n2. Verify your default-deny policy design.\n3. Submit the security posture flag in format `CYBERLAB{<policy-name>}` (lowercase hyphenated).",
+                Category = "Network Security",
+                Difficulty = "Beginner",
+                EstimatedMinutes = 25,
+                IsPublished = true,
+                InstructorId = instructor?.Id,
+                Tasks =
+                [
+                    new LabTask
+                    {
+                        OrderIndex = 1,
+                        Title = "Identify High-Risk Exposed Ports",
+                        Instructions = "Confirm that database port 1433 and SSH port 22 must never be exposed to 0.0.0.0/0 in production.",
+                        Hint = "Databases should only accept traffic from the private application subnet.",
+                        RequiresFlag = false,
+                        Points = 20
+                    },
+                    new LabTask
+                    {
+                        OrderIndex = 2,
+                        Title = "Apply Subnet Isolation Policy",
+                        Instructions = "Verify that the application tier communicates with SQL Server over TLS inside an isolated virtual network.",
+                        Hint = "Use Encrypt=True and private subnet CIDR rules.",
+                        RequiresFlag = false,
+                        Points = 30
+                    },
+                    new LabTask
+                    {
+                        OrderIndex = 3,
+                        Title = "Submit Firewall Posture Flag",
+                        Instructions = "Enter the flag representing the recommended baseline firewall policy (`CYBERLAB{deny-by-default}`).",
+                        Hint = "The flag is CYBERLAB{deny-by-default}",
+                        RequiresFlag = true,
+                        ExpectedFlagHash = Labs.PracticeLabService.ComputeFlagHash("CYBERLAB{deny-by-default}"),
+                        Points = 50
+                    }
+                ]
+            },
+            new()
+            {
+                CourseId = owaspCourse?.Id,
+                Title = "JWT & CSRF Defense Audit Lab",
+                Slug = "jwt-csrf-defense-audit-lab",
+                Summary = "Inspect cookie attributes, verify double-submit CSRF headers, and validate refresh token rotation.",
+                ScenarioMarkdown = "# Lab Scenario: SPA Authentication Audit\n\nYou are auditing a modern React + ASP.NET Core API platform.\n\n**Objective:**\n1. Confirm refresh tokens are never persisted in `localStorage`.\n2. Verify cookie-based refresh endpoints require `X-CSRF-TOKEN` matching `XSRF-TOKEN`.\n3. Submit the hardened cookie attribute flag.",
+                Category = "Application Security",
+                Difficulty = "Intermediate",
+                EstimatedMinutes = 35,
+                IsPublished = true,
+                InstructorId = instructor?.Id,
+                Tasks =
+                [
+                    new LabTask
+                    {
+                        OrderIndex = 1,
+                        Title = "Verify In-Memory Access Token Storage",
+                        Instructions = "Confirm short-lived JWT access tokens live only in memory and are absent from localStorage.",
+                        Hint = "Inspect browser Application -> Local Storage.",
+                        RequiresFlag = false,
+                        Points = 25
+                    },
+                    new LabTask
+                    {
+                        OrderIndex = 2,
+                        Title = "Validate Double-Submit CSRF Header",
+                        Instructions = "Verify POST /api/v1/auth/refresh rejects requests missing the X-CSRF-TOKEN header with HTTP 403.",
+                        Hint = "Compare cookie XSRF-TOKEN against header X-CSRF-TOKEN in constant time.",
+                        RequiresFlag = false,
+                        Points = 25
+                    },
+                    new LabTask
+                    {
+                        OrderIndex = 3,
+                        Title = "Submit Cookie Hardening Flag",
+                        Instructions = "Submit the flag combining the two critical browser refresh cookie attributes (`CYBERLAB{httponly-samesite-strict}`).",
+                        Hint = "The flag is CYBERLAB{httponly-samesite-strict}",
+                        RequiresFlag = true,
+                        ExpectedFlagHash = Labs.PracticeLabService.ComputeFlagHash("CYBERLAB{httponly-samesite-strict}"),
+                        Points = 50
+                    }
+                ]
+            }
+        };
+
+        dbContext.PracticeLabs.AddRange(labs);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        LogSeededStarterLabs(logger, labs.Count);
+    }
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Applying pending EF Core migrations for CyberLabDbContext...")]
     private static partial void LogApplyingMigrations(ILogger logger);
 
@@ -310,4 +536,10 @@ public sealed partial class CyberLabDbContextInitializer(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded {CourseCount} starter cybersecurity courses.")]
     private static partial void LogSeededStarterCourses(ILogger logger, int courseCount);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded {QuizCount} starter cybersecurity quizzes.")]
+    private static partial void LogSeededStarterQuizzes(ILogger logger, int quizCount);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded {LabCount} starter cybersecurity practice labs.")]
+    private static partial void LogSeededStarterLabs(ILogger logger, int labCount);
 }

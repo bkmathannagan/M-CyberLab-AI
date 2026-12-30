@@ -5,8 +5,10 @@ import 'package:cyberlab_ai_mobile/core/storage/secure_token_storage.dart';
 import 'package:cyberlab_ai_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:cyberlab_ai_mobile/features/courses/data/courses_repository.dart';
 import 'package:cyberlab_ai_mobile/features/dashboard/data/dashboard_repository.dart';
+import 'package:cyberlab_ai_mobile/features/labs/data/labs_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/data/profile_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/domain/entities/user_profile.dart';
+import 'package:cyberlab_ai_mobile/features/quizzes/data/quizzes_repository.dart';
 
 class _TestSecureStorage implements TokenStorage {
   String? _value;
@@ -29,7 +31,7 @@ void main() {
   const liveApiBaseUrl = String.fromEnvironment('LIVE_API_BASE_URL', defaultValue: '');
 
   test(
-    'Real backend end-to-end flow: register, login, dashboard, profile, refresh rotation, logout',
+    'Real backend end-to-end flow: register, login, dashboard, profile, courses, quizzes, labs, refresh rotation, logout',
     () async {
       final tokenStorage = _TestSecureStorage();
       final accessTokenStore = AccessTokenStore();
@@ -97,7 +99,7 @@ void main() {
       expect(updatedProfile.organization, equals('CyberLab AI'));
       expect(updatedProfile.countryCode, equals('IN'));
 
-      // 5. Courses Catalog, Enrollment, Lesson Completion & Live Dashboard Progress
+      // 5. Courses Catalog, Enrollment, Lesson Completion
       final coursesRepo = CoursesRepositoryImpl(dio);
       final catalog = await coursesRepo.fetchCatalog();
       expect(catalog, isNotEmpty);
@@ -115,19 +117,46 @@ void main() {
       expect(updatedDetail.completedLessonsCount, equals(1));
       expect(updatedDetail.progressPercentage, greaterThan(0));
 
-      // 6. Automatic Refresh Token Rotation via AuthInterceptor on 401
+      // 6. Quizzes Catalog & Graded Attempt Submission
+      final quizzesRepo = QuizzesRepositoryImpl(dio);
+      final quizzes = await quizzesRepo.fetchCatalog();
+      expect(quizzes, isNotEmpty);
+
+      final quizDetail = await quizzesRepo.fetchQuizDetail(quizzes.first.id);
+      expect(quizDetail.questions, isNotEmpty);
+
+      final answers = {for (final q in quizDetail.questions) q.id: 'B'};
+      final attemptResult = await quizzesRepo.submitAttempt(quizDetail.id, answers);
+      expect(attemptResult.totalQuestions, equals(quizDetail.questions.length));
+      expect(attemptResult.review.length, equals(quizDetail.questions.length));
+
+      // 7. Practice Labs Catalog, Start Session & Complete Checklist Task
+      final labsRepo = LabsRepositoryImpl(dio);
+      final labs = await labsRepo.fetchCatalog();
+      expect(labs, isNotEmpty);
+
+      final startedLab = await labsRepo.startLab(labs.first.id);
+      expect(startedLab.isStarted, isTrue);
+      final checklistTask = startedLab.tasks.firstWhere((t) => !t.requiresFlag);
+      final taskRes = await labsRepo.completeTask(startedLab.id, checklistTask.id);
+      expect(taskRes.taskCompleted, isTrue);
+      expect(taskRes.completedTasksCount, greaterThanOrEqualTo(1));
+
+      // 8. Automatic Refresh Token Rotation via AuthInterceptor on 401
       accessTokenStore.setToken('expired.invalid.jwt');
       final dashboardAfterAutoRefresh = await dashboardRepo.fetchSummary();
       expect(dashboardAfterAutoRefresh.displayName, equals('Meera Cyber'));
       expect(dashboardAfterAutoRefresh.learningProgress.enrolledCoursesCount, equals(1));
       expect(dashboardAfterAutoRefresh.learningProgress.completedLessonsCount, equals(1));
+      expect(dashboardAfterAutoRefresh.learningProgress.completedQuizzesCount, greaterThanOrEqualTo(1));
+      expect(dashboardAfterAutoRefresh.learningProgress.averageQuizScore, isNotNull);
 
       final rotatedRefreshToken = await tokenStorage.readRefreshToken();
       expect(rotatedRefreshToken, isNotNull);
       expect(rotatedRefreshToken, isNot(equals(initialRefreshToken)));
       expect(sessionExpiredCalled, isFalse);
 
-      // 7. Logout & Token Revocation
+      // 9. Logout & Token Revocation
       await authRepo.logout();
       expect(accessTokenStore.token, isNull);
       expect(await tokenStorage.readRefreshToken(), isNull);

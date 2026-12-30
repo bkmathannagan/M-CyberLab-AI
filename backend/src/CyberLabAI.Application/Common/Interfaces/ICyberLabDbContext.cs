@@ -15,6 +15,12 @@ public interface ICyberLabDbContext
     DbSet<Lesson> Lessons { get; }
     DbSet<CourseEnrollment> CourseEnrollments { get; }
     DbSet<LessonProgress> LessonProgresses { get; }
+    DbSet<Quiz> Quizzes { get; }
+    DbSet<QuizQuestion> QuizQuestions { get; }
+    DbSet<QuizAttempt> QuizAttempts { get; }
+    DbSet<PracticeLab> PracticeLabs { get; }
+    DbSet<LabTask> LabTasks { get; }
+    DbSet<LabSession> LabSessions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

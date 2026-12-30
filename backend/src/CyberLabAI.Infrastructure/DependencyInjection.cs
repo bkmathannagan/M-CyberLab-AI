@@ -142,6 +142,8 @@ public static class DependencyInjection
         services.AddScoped<IUserProfileService, UserProfileService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ICourseService, Courses.CourseService>();
+        services.AddScoped<IQuizService, Quizzes.QuizService>();
+        services.AddScoped<IPracticeLabService, Labs.PracticeLabService>();
         services.AddScoped<IDatabaseInitializer, CyberLabDbContextInitializer>();
 
         return services;

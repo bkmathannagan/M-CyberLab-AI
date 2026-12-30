@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CyberLabAI.Infrastructure.Identity;
 
 /// <summary>
-/// Builds the authenticated user's dashboard summary directly from SQL Server data,
-/// including real enrolled courses, lesson completion progress, recommendations, and activities.
+/// Builds the authenticated user's dashboard summary directly from SQL Server data:
+/// enrolled courses, lesson completion, practice labs, quiz performance, recommendations, and activities.
 /// </summary>
 public sealed class DashboardService(
     UserManager<ApplicationUser> userManager,
@@ -42,7 +42,7 @@ public sealed class DashboardService(
 
         var roles = (await userManager.GetRolesAsync(user)).ToArray();
 
-        // Real enrollments & lesson completion metrics
+        // 1. Real enrollments & lesson completion metrics
         var enrollments = await dbContext.CourseEnrollments
             .AsNoTracking()
             .Include(e => e.Course)
@@ -88,11 +88,41 @@ public sealed class DashboardService(
                 coursePct));
         }
 
-        var overallPercentage = totalLessonsAcrossEnrolled > 0
-            ? (int)Math.Round(completedLessonsAcrossEnrolled * 100.0 / totalLessonsAcrossEnrolled)
+        // 2. Real Practice Labs metrics
+        var totalPublishedLabs = await dbContext.PracticeLabs
+            .AsNoTracking()
+            .CountAsync(l => l.IsPublished, cancellationToken);
+
+        var userLabSessions = await dbContext.LabSessions
+            .AsNoTracking()
+            .Include(s => s.PracticeLab)
+            .Where(s => s.UserId == user.Id)
+            .OrderByDescending(s => s.CompletedAtUtc ?? s.StartedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var completedLabsCount = userLabSessions.Count(s => s.IsCompleted);
+
+        // 3. Real Quiz Performance metrics
+        var userQuizAttempts = await dbContext.QuizAttempts
+            .AsNoTracking()
+            .Include(a => a.Quiz)
+            .Where(a => a.UserId == user.Id)
+            .OrderByDescending(a => a.SubmittedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var completedQuizzesCount = userQuizAttempts.Count;
+        double? averageQuizScore = completedQuizzesCount > 0
+            ? Math.Round(userQuizAttempts.Average(a => a.ScorePercentage), 1)
+            : null;
+
+        // Overall progress blends enrolled lessons + published labs
+        var totalUnits = totalLessonsAcrossEnrolled + totalPublishedLabs;
+        var completedUnits = completedLessonsAcrossEnrolled + completedLabsCount;
+        var overallPercentage = totalUnits > 0
+            ? (int)Math.Round(completedUnits * 100.0 / totalUnits)
             : 0;
 
-        // Recommended learning: real published courses not yet enrolled by this user
+        // 4. Recommended learning: published courses not yet enrolled
         var recommendedCourses = await dbContext.Courses
             .AsNoTracking()
             .Where(c => c.IsPublished && !enrolledCourseIds.Contains(c.Id))
@@ -102,10 +132,38 @@ public sealed class DashboardService(
             .Select(c => new DashboardRecommendationDto(c.Id, c.Title, c.Category, c.Difficulty))
             .ToListAsync(cancellationToken);
 
-        // Recent activities combining real learning events and security/account events
+        // 5. Recent activities across courses, labs, quizzes, and account security
         var activities = new List<DashboardActivityItemDto>();
 
-        foreach (var enrollment in enrollments.Take(3))
+        foreach (var attempt in userQuizAttempts.Take(3))
+        {
+            if (attempt.Quiz is not null)
+            {
+                activities.Add(new DashboardActivityItemDto(
+                    $"quiz-{attempt.Id}",
+                    "quiz",
+                    $"Completed quiz: {attempt.Quiz.Title}",
+                    $"Scored {attempt.ScorePercentage:0.#}% ({attempt.CorrectAnswers}/{attempt.TotalQuestions}) — {(attempt.Passed ? "Passed" : "Review recommended")}.",
+                    attempt.SubmittedAtUtc));
+            }
+        }
+
+        foreach (var labSession in userLabSessions.Take(3))
+        {
+            if (labSession.PracticeLab is not null)
+            {
+                activities.Add(new DashboardActivityItemDto(
+                    $"lab-{labSession.Id}",
+                    "lab",
+                    labSession.IsCompleted
+                        ? $"Completed lab: {labSession.PracticeLab.Title}"
+                        : $"Started lab: {labSession.PracticeLab.Title}",
+                    $"Earned {labSession.EarnedPoints} pts.",
+                    labSession.CompletedAtUtc ?? labSession.StartedAtUtc));
+            }
+        }
+
+        foreach (var enrollment in enrollments.Take(2))
         {
             activities.Add(new DashboardActivityItemDto(
                 $"enroll-{enrollment.Id}",
@@ -117,7 +175,7 @@ public sealed class DashboardService(
                 enrollment.EnrolledAtUtc));
         }
 
-        foreach (var lp in completedProgressRecords.Take(3))
+        foreach (var lp in completedProgressRecords.Take(2))
         {
             if (lp.Lesson is not null)
             {
@@ -138,33 +196,6 @@ public sealed class DashboardService(
                 "Signed in to CyberLab AI",
                 "Authenticated session started.",
                 user.LastLoginAtUtc.Value));
-        }
-
-        if (profile?.UpdatedAtUtc is not null)
-        {
-            activities.Add(new DashboardActivityItemDto(
-                $"profile-{profile.UpdatedAtUtc.Value.Ticks}",
-                "profile",
-                "Updated profile details",
-                "Account profile metadata saved.",
-                profile.UpdatedAtUtc.Value));
-        }
-
-        var recentTokens = await dbContext.RefreshTokens
-            .AsNoTracking()
-            .Where(t => t.UserId == user.Id)
-            .OrderByDescending(t => t.CreatedAtUtc)
-            .Take(2)
-            .ToListAsync(cancellationToken);
-
-        foreach (var token in recentTokens)
-        {
-            activities.Add(new DashboardActivityItemDto(
-                $"session-{token.Id}",
-                "security",
-                token.IsRevoked ? "Session token rotated or revoked" : "Active secure session issued",
-                token.RevocationReason ?? "Encrypted refresh token issued.",
-                token.RevokedAtUtc ?? token.CreatedAtUtc));
         }
 
         activities.Add(new DashboardActivityItemDto(
@@ -190,10 +221,10 @@ public sealed class DashboardService(
             EnrolledCoursesCount: enrolledCourseSummaries.Count,
             CompletedLessonsCount: completedLessonsAcrossEnrolled,
             TotalLessonsCount: totalLessonsAcrossEnrolled,
-            CompletedLabsCount: 0,
-            TotalLabsCount: 0,
-            AverageQuizScore: null,
-            CompletedQuizzesCount: 0);
+            CompletedLabsCount: completedLabsCount,
+            TotalLabsCount: totalPublishedLabs,
+            AverageQuizScore: averageQuizScore,
+            CompletedQuizzesCount: completedQuizzesCount);
 
         var summary = new DashboardSummaryResponse(
             user.Id,

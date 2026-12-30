@@ -6,8 +6,12 @@ import { RegisterPage } from '../../features/auth/pages/RegisterPage';
 import { CourseDetailPage } from '../../features/courses/pages/CourseDetailPage';
 import { CoursesCatalogPage } from '../../features/courses/pages/CoursesCatalogPage';
 import { DashboardPage } from '../../features/dashboard/pages/DashboardPage';
+import { LabDetailPage } from '../../features/labs/pages/LabDetailPage';
+import { LabsCatalogPage } from '../../features/labs/pages/LabsCatalogPage';
 import { LandingPage } from '../../features/landing/LandingPage';
 import { ProfilePage } from '../../features/profile/pages/ProfilePage';
+import { QuizDetailPage } from '../../features/quizzes/pages/QuizDetailPage';
+import { QuizzesCatalogPage } from '../../features/quizzes/pages/QuizzesCatalogPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
@@ -23,6 +27,10 @@ export function AppRouter() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/courses" element={<CoursesCatalogPage />} />
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+            <Route path="/labs" element={<LabsCatalogPage />} />
+            <Route path="/labs/:labId" element={<LabDetailPage />} />
+            <Route path="/quizzes" element={<QuizzesCatalogPage />} />
+            <Route path="/quizzes/:quizId" element={<QuizDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']} />}>

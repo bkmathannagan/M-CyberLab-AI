@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace CyberLabAI.API.Tests;
 
+[Collection("SharedSeededUsers")]
 public sealed class DefaultUserSeedingTests
 {
     private const string SeedPassword = "CyberLab!SeedTest2026";

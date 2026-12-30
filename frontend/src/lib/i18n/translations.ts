@@ -7,6 +7,8 @@ export interface TranslationDictionary {
     home: string;
     dashboard: string;
     courses: string;
+    labs: string;
+    quizzes: string;
     profile: string;
     admin: string;
     login: string;
@@ -121,6 +123,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       home: 'Home',
       dashboard: 'Dashboard',
       courses: 'Courses',
+      labs: 'Practice Labs',
+      quizzes: 'Quizzes',
       profile: 'Profile',
       admin: 'Admin Console',
       login: 'Sign In',
@@ -234,6 +238,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       home: 'முகப்பு',
       dashboard: 'கட்டுப்பாட்டுப் பலகை',
       courses: 'பாடநெறிகள்',
+      labs: 'பயிற்சி ஆய்வகங்கள்',
+      quizzes: 'வினாடி வினாக்கள்',
       profile: 'சுயவிவரம்',
       admin: 'நிர்வாக மையம்',
       login: 'உள்நுழை',

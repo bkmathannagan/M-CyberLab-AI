@@ -10,7 +10,11 @@ import '../features/auth/presentation/splash_screen.dart';
 import '../features/courses/presentation/course_detail_screen.dart';
 import '../features/courses/presentation/courses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/labs/presentation/lab_detail_screen.dart';
+import '../features/labs/presentation/labs_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
+import '../features/quizzes/presentation/quiz_detail_screen.dart';
+import '../features/quizzes/presentation/quizzes_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 
 class _MainShell extends ConsumerWidget {
@@ -42,6 +46,11 @@ class _MainShell extends ConsumerWidget {
             icon: const Icon(Icons.school_outlined),
             selectedIcon: const Icon(Icons.school),
             label: strings.navCourses,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.terminal_outlined),
+            selectedIcon: const Icon(Icons.terminal),
+            label: strings.navLabs,
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline),
@@ -96,6 +105,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
       ),
+      GoRoute(
+        path: '/quizzes',
+        builder: (context, state) => const QuizzesScreen(),
+        routes: [
+          GoRoute(
+            path: ':quizId',
+            builder: (context, state) => QuizDetailScreen(
+              quizId: state.pathParameters['quizId'] ?? '',
+            ),
+          ),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             _MainShell(navigationShell: navigationShell),
@@ -118,6 +139,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: ':courseId',
                     builder: (context, state) => CourseDetailScreen(
                       courseId: state.pathParameters['courseId'] ?? '',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/labs',
+                builder: (context, state) => const LabsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':labId',
+                    builder: (context, state) => LabDetailScreen(
+                      labId: state.pathParameters['labId'] ?? '',
                     ),
                   ),
                 ],
