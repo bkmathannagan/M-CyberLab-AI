@@ -7,6 +7,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/splash_screen.dart';
+import '../features/courses/presentation/course_detail_screen.dart';
 import '../features/courses/presentation/courses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -112,6 +113,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/courses',
                 builder: (context, state) => const CoursesScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':courseId',
+                    builder: (context, state) => CourseDetailScreen(
+                      courseId: state.pathParameters['courseId'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

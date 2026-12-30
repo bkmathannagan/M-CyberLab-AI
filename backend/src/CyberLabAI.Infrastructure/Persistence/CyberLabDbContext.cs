@@ -16,6 +16,10 @@ public sealed class CyberLabDbContext(DbContextOptions<CyberLabDbContext> option
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<Lesson> Lessons => Set<Lesson>();
+    public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+    public DbSet<LessonProgress> LessonProgresses => Set<LessonProgress>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

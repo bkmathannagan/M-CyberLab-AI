@@ -1,4 +1,4 @@
-import { Shield, LayoutDashboard, User, ShieldAlert, X } from 'lucide-react';
+import { BookOpen, Shield, LayoutDashboard, User, ShieldAlert, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useI18n } from '../../app/providers/I18nProvider';
@@ -16,6 +16,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const navItems = [
     { to: '/dashboard', label: t.nav.dashboard, icon: LayoutDashboard, show: true },
+    { to: '/courses', label: t.nav.courses, icon: BookOpen, show: true },
     { to: '/profile', label: t.nav.profile, icon: User, show: true },
     { to: '/admin', label: t.nav.admin, icon: ShieldAlert, show: isAdmin },
   ].filter((item) => item.show);

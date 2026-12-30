@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberlab_ai_mobile/core/network/dio_client.dart';
 import 'package:cyberlab_ai_mobile/core/storage/secure_token_storage.dart';
 import 'package:cyberlab_ai_mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:cyberlab_ai_mobile/features/courses/data/courses_repository.dart';
 import 'package:cyberlab_ai_mobile/features/dashboard/data/dashboard_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/data/profile_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/domain/entities/user_profile.dart';
@@ -96,17 +97,37 @@ void main() {
       expect(updatedProfile.organization, equals('CyberLab AI'));
       expect(updatedProfile.countryCode, equals('IN'));
 
-      // 5. Automatic Refresh Token Rotation via AuthInterceptor on 401
+      // 5. Courses Catalog, Enrollment, Lesson Completion & Live Dashboard Progress
+      final coursesRepo = CoursesRepositoryImpl(dio);
+      final catalog = await coursesRepo.fetchCatalog();
+      expect(catalog, isNotEmpty);
+
+      final targetCourse = catalog.first;
+      await coursesRepo.enroll(targetCourse.id);
+
+      final courseDetail = await coursesRepo.fetchCourseDetail(targetCourse.id);
+      expect(courseDetail.isEnrolled, isTrue);
+      expect(courseDetail.lessons, isNotEmpty);
+
+      await coursesRepo.setLessonCompletion(targetCourse.id, courseDetail.lessons.first.id, true);
+
+      final updatedDetail = await coursesRepo.fetchCourseDetail(targetCourse.id);
+      expect(updatedDetail.completedLessonsCount, equals(1));
+      expect(updatedDetail.progressPercentage, greaterThan(0));
+
+      // 6. Automatic Refresh Token Rotation via AuthInterceptor on 401
       accessTokenStore.setToken('expired.invalid.jwt');
       final dashboardAfterAutoRefresh = await dashboardRepo.fetchSummary();
       expect(dashboardAfterAutoRefresh.displayName, equals('Meera Cyber'));
+      expect(dashboardAfterAutoRefresh.learningProgress.enrolledCoursesCount, equals(1));
+      expect(dashboardAfterAutoRefresh.learningProgress.completedLessonsCount, equals(1));
 
       final rotatedRefreshToken = await tokenStorage.readRefreshToken();
       expect(rotatedRefreshToken, isNotNull);
       expect(rotatedRefreshToken, isNot(equals(initialRefreshToken)));
       expect(sessionExpiredCalled, isFalse);
 
-      // 6. Logout & Token Revocation
+      // 7. Logout & Token Revocation
       await authRepo.logout();
       expect(accessTokenStore.token, isNull);
       expect(await tokenStorage.readRefreshToken(), isNull);

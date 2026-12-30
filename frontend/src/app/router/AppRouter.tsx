@@ -3,6 +3,8 @@ import { AppLayout } from '../../components/layout/AppLayout';
 import { AdminPage } from '../../features/admin/pages/AdminPage';
 import { LoginPage } from '../../features/auth/pages/LoginPage';
 import { RegisterPage } from '../../features/auth/pages/RegisterPage';
+import { CourseDetailPage } from '../../features/courses/pages/CourseDetailPage';
+import { CoursesCatalogPage } from '../../features/courses/pages/CoursesCatalogPage';
 import { DashboardPage } from '../../features/dashboard/pages/DashboardPage';
 import { LandingPage } from '../../features/landing/LandingPage';
 import { ProfilePage } from '../../features/profile/pages/ProfilePage';
@@ -19,6 +21,8 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/courses" element={<CoursesCatalogPage />} />
+            <Route path="/courses/:courseId" element={<CourseDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']} />}>

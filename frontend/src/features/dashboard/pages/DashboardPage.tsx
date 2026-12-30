@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import {
   Activity,
   Award,
@@ -210,9 +211,10 @@ export function DashboardPage() {
           ) : (
             <div className="space-y-3">
               {data.enrolledCourses.map((course) => (
-                <div
+                <Link
                   key={course.id}
-                  className="rounded-lg border border-cl bg-cl-bg p-4"
+                  to={`/courses/${course.id}`}
+                  className="block rounded-lg border border-cl bg-cl-bg p-4 transition-colors hover:border-[#8B5CF6]"
                 >
                   <div className="flex items-center justify-between">
                     <div>
@@ -223,7 +225,7 @@ export function DashboardPage() {
                       {course.progressPercentage}%
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
@@ -263,9 +265,14 @@ export function DashboardPage() {
 
       {/* 8. Recommended Learning Widget */}
       <Card>
-        <div className="mb-4 flex items-center gap-2">
-          <Compass className="h-4 w-4 text-[#8B5CF6]" />
-          <h2 className="text-base font-bold text-cl-text">{t.dashboard.recommendedLearning}</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Compass className="h-4 w-4 text-[#8B5CF6]" />
+            <h2 className="text-base font-bold text-cl-text">{t.dashboard.recommendedLearning}</h2>
+          </div>
+          <Link to="/courses" className="text-xs font-semibold text-[#8B5CF6] hover:underline">
+            {t.nav.courses} →
+          </Link>
         </div>
 
         {data.recommendedLearning.length === 0 ? (
@@ -277,13 +284,17 @@ export function DashboardPage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.recommendedLearning.map((rec) => (
-              <div key={rec.id} className="rounded-lg border border-cl bg-cl-bg p-4">
+              <Link
+                key={rec.id}
+                to={`/courses/${rec.id}`}
+                className="block rounded-lg border border-cl bg-cl-bg p-4 transition-colors hover:border-[#8B5CF6]"
+              >
                 <span className="rounded-full bg-[#8B5CF6]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#8B5CF6]">
                   {rec.difficulty}
                 </span>
                 <p className="mt-2 text-sm font-semibold text-cl-text">{rec.title}</p>
                 <p className="mt-1 text-xs text-cl-secondary">{rec.category}</p>
-              </div>
+              </Link>
             ))}
           </div>
         )}
