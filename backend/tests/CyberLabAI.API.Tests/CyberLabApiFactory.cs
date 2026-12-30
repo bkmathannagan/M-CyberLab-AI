@@ -5,7 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CyberLabAI.API.Tests;
 
-public sealed class CyberLabApiFactory(int strictPermitLimit = 100) : WebApplicationFactory<Program>
+public sealed class CyberLabApiFactory(
+    int strictPermitLimit = 100,
+    bool enableDefaultUserSeeding = false,
+    string? defaultSeedPassword = null) : WebApplicationFactory<Program>
 {
     private const string TestSigningKey = "CyberLabAI_IntegrationTest_SigningKey_2026_Min32Bytes!";
 
@@ -27,6 +30,8 @@ public sealed class CyberLabApiFactory(int strictPermitLimit = 100) : WebApplica
         builder.UseSetting("RateLimiting:Auth:StrictWindowSeconds", "60");
         builder.UseSetting("RateLimiting:Auth:RefreshPermitLimit", "100");
         builder.UseSetting("RateLimiting:Auth:RefreshWindowSeconds", "60");
+        builder.UseSetting("Seed:EnableDefaultUsers", enableDefaultUserSeeding.ToString());
+        builder.UseSetting("Seed:DefaultUserPassword", defaultSeedPassword ?? string.Empty);
     }
 
     public async Task InitializeDatabaseAsync()

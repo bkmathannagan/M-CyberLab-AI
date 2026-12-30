@@ -136,6 +136,7 @@ public static class DependencyInjection
             .AddPolicy(AuthorizationPolicies.RequireAuthenticatedUser, policy =>
                 policy.RequireAuthenticatedUser());
 
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserProfileService, UserProfileService>();

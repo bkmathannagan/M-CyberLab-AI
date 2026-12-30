@@ -49,6 +49,25 @@ cd backend
 dotnet run --project src/CyberLabAI.API -- --init-db
 ```
 
+### Optional: Seed One Default User Per Role (Development / Testing)
+To also seed one default account for each of the 6 roles (never commit real passwords), set `Seed__EnableDefaultUsers=true` and `Seed__DefaultUserPassword` (min. 12 characters with uppercase, lowercase, digit, and symbol) before running `--init-db`:
+
+```powershell
+# PowerShell
+$env:Seed__EnableDefaultUsers="true"
+$env:Seed__DefaultUserPassword="<YOUR_STRONG_DEV_PASSWORD>"
+dotnet run --project src\CyberLabAI.API -- --init-db
+```
+
+| Role | Email / Username |
+| --- | --- |
+| `SuperAdmin` | `superadmin@cyberlab.ai` |
+| `Admin` | `admin@cyberlab.ai` |
+| `Instructor` | `instructor@cyberlab.ai` |
+| `Student` | `student@cyberlab.ai` |
+| `Professional` | `professional@cyberlab.ai` |
+| `PublicUser` | `public@cyberlab.ai` |
+
 ### Option 2: Separate EF Core CLI Migration + Seeding
 ```bash
 cd backend
