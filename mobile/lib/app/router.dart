@@ -13,6 +13,7 @@ import '../features/courses/presentation/courses_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/labs/presentation/lab_detail_screen.dart';
 import '../features/labs/presentation/labs_screen.dart';
+import '../features/organizations/presentation/organizations_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/quizzes/presentation/quiz_detail_screen.dart';
 import '../features/quizzes/presentation/quizzes_screen.dart';
@@ -106,6 +107,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/organizations',
+        builder: (context, state) => const OrganizationsScreen(),
       ),
       GoRoute(
         path: '/achievements',

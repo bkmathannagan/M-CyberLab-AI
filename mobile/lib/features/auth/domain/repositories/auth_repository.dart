@@ -18,4 +18,12 @@ abstract class AuthRepository {
   Future<AuthSession?> restoreSession();
 
   Future<void> logout({bool revokeAllSessions = false});
+
+  Future<String> forgotPassword({required String email});
+
+  Future<String> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  });
 }

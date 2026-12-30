@@ -201,6 +201,10 @@ void main() {
       expect(accessTokenStore.token, isNull);
       expect(await tokenStorage.readRefreshToken(), isNull);
       expect(await authRepo.restoreSession(), isNull);
+
+      // 10. Password Reset Request (Forgot Password Flow)
+      final resetMsg = await authRepo.forgotPassword(email: uniqueEmail);
+      expect(resetMsg, isNotEmpty);
     },
     skip: liveApiBaseUrl.isEmpty
         ? 'Pass --dart-define=LIVE_API_BASE_URL=http://127.0.0.1:5000/api to run live backend tests.'

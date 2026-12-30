@@ -116,6 +116,41 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<String> forgotPassword({required String email}) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/v1/auth/forgot-password',
+        data: {'email': email.trim()},
+      );
+      return response.data?['message'] as String? ??
+          'If an account exists for that email, password reset instructions have been sent.';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<String> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/v1/auth/reset-password',
+        data: {
+          'email': email.trim(),
+          'token': token.trim(),
+          'newPassword': newPassword,
+        },
+      );
+      return response.data?['message'] as String? ?? 'Password updated successfully.';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<void> _persistTokens(AuthSession session) async {
     accessTokenStore.setToken(session.accessToken);
     if (session.refreshToken.isNotEmpty) {

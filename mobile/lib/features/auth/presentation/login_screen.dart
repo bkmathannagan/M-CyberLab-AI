@@ -137,7 +137,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           validator: (v) =>
                               (v == null || v.isEmpty) ? 'Password is required.' : null,
                         ),
-                        const SizedBox(height: 20),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _submitting
+                                ? null
+                                : () async {
+                                    final resetEmailController =
+                                        TextEditingController(text: _emailController.text.trim());
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text('Reset Password'),
+                                        content: TextField(
+                                          controller: resetEmailController,
+                                          keyboardType: TextInputType.emailAddress,
+                                          decoration: InputDecoration(labelText: strings.email),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.of(ctx).pop(false),
+                                            child: const Text('Cancel'),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () => Navigator.of(ctx).pop(true),
+                                            child: const Text('Send Link'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed == true &&
+                                        resetEmailController.text.trim().contains('@')) {
+                                      try {
+                                        final msg = await ref
+                                            .read(authRepositoryProvider)
+                                            .forgotPassword(email: resetEmailController.text.trim());
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(content: Text(msg)));
+                                        }
+                                      } on ApiException catch (e) {
+                                        if (context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(content: Text(e.message)));
+                                        }
+                                      }
+                                    }
+                                    resetEmailController.dispose();
+                                  },
+                            child: const Text('Forgot password?'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         FilledButton(
                           onPressed: _submitting ? null : _submit,
                           style: FilledButton.styleFrom(
