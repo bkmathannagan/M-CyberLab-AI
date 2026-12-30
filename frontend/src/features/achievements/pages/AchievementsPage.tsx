@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Bell, CheckCheck, CheckCircle2, Medal, SearchCheck, Trophy } from 'lucide-react';
+import { Award, Bell, CheckCheck, CheckCircle2, Medal, Printer, SearchCheck, Shield, Trophy, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Card } from '../../../components/ui/Card';
 import { ErrorState, LoadingSpinner } from '../../../components/ui/FeedbackStates';
@@ -9,6 +9,7 @@ import {
   fetchNotifications,
   markAllNotificationsRead,
   verifyCertificateCode,
+  type CertificateItem,
   type CertificateVerificationResult,
 } from '../api/achievementsApi';
 
@@ -17,6 +18,7 @@ export function AchievementsPage() {
   const [verifyCode, setVerifyCode] = useState('');
   const [verifiedCert, setVerifiedCert] = useState<CertificateVerificationResult | null>(null);
   const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [printCert, setPrintCert] = useState<CertificateItem | null>(null);
 
   const summaryQuery = useQuery({
     queryKey: ['achievements'],
@@ -68,6 +70,54 @@ export function AchievementsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Printable Branded Certificate Modal */}
+      {printCert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-2xl rounded-2xl border-2 border-[#8B5CF6] bg-[#0B1120] p-8 text-center text-[#F8FAFC] shadow-2xl">
+            <div className="mb-4 flex items-center justify-between print:hidden">
+              <span className="text-xs font-semibold text-[#94A3B8]">CyberLab AI Official Certificate</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#8B5CF6] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#7C3AED]"
+                >
+                  <Printer className="h-3.5 w-3.5" /> Print / Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrintCert(null)}
+                  className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#8B5CF6]/40 bg-[#151F32] px-6 py-10">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#8B5CF6]/20 text-[#8B5CF6]">
+                <Shield className="h-7 w-7" />
+              </div>
+              <p className="mt-3 text-xs font-bold uppercase tracking-[0.25em] text-[#22C55E]">
+                CyberLab AI — Certificate of Mastery
+              </p>
+              <p className="mt-4 text-xs text-[#94A3B8]">This certifies that</p>
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+                {printCert.recipientName}
+              </h2>
+              <p className="mt-4 text-xs text-[#94A3B8]">has successfully completed</p>
+              <p className="mt-1 text-lg font-bold text-[#8B5CF6]">{printCert.title}</p>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-[11px] text-[#94A3B8]">
+                <span>Issued: {new Date(printCert.issuedAtUtc).toLocaleDateString()}</span>
+                <span className="font-mono text-[#22C55E]">
+                  Verify ID: {printCert.verificationCode}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-[#22C55E]/15 p-2.5 text-[#22C55E]">
@@ -129,16 +179,25 @@ export function AchievementsPage() {
               {data.certificates.map((cert) => (
                 <div
                   key={cert.id}
-                  className="rounded-xl border border-[#8B5CF6]/30 bg-cl-bg p-4"
+                  className="flex flex-col gap-3 rounded-xl border border-[#8B5CF6]/30 bg-cl-bg p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <p className="text-sm font-bold text-cl-text">{cert.title}</p>
-                  <p className="mt-0.5 text-xs text-cl-secondary">
-                    Awarded to <strong>{cert.recipientName}</strong> on{' '}
-                    {new Date(cert.issuedAtUtc).toLocaleDateString()}
-                  </p>
-                  <p className="mt-2 inline-block rounded bg-[#8B5CF6]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#8B5CF6]">
-                    ID: {cert.verificationCode}
-                  </p>
+                  <div>
+                    <p className="text-sm font-bold text-cl-text">{cert.title}</p>
+                    <p className="mt-0.5 text-xs text-cl-secondary">
+                      Awarded to <strong>{cert.recipientName}</strong> on{' '}
+                      {new Date(cert.issuedAtUtc).toLocaleDateString()}
+                    </p>
+                    <p className="mt-2 inline-block rounded bg-[#8B5CF6]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#8B5CF6]">
+                      ID: {cert.verificationCode}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPrintCert(cert)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-cl bg-cl-card px-3 py-1.5 text-xs font-semibold text-cl-text hover:border-[#8B5CF6]"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-[#8B5CF6]" /> Print / PDF
+                  </button>
                 </div>
               ))}
             </div>

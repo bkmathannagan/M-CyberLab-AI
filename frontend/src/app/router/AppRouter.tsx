@@ -14,6 +14,7 @@ import { InstructorStudioPage } from '../../features/instructor/pages/Instructor
 import { LabDetailPage } from '../../features/labs/pages/LabDetailPage';
 import { LabsCatalogPage } from '../../features/labs/pages/LabsCatalogPage';
 import { LandingPage } from '../../features/landing/LandingPage';
+import { OrganizationsPage } from '../../features/organizations/pages/OrganizationsPage';
 import { ProfilePage } from '../../features/profile/pages/ProfilePage';
 import { QuizDetailPage } from '../../features/quizzes/pages/QuizDetailPage';
 import { QuizzesCatalogPage } from '../../features/quizzes/pages/QuizzesCatalogPage';
@@ -42,6 +43,7 @@ export function AppRouter() {
             <Route path="/quizzes/:quizId" element={<QuizDetailPage />} />
             <Route path="/tutor" element={<TutorPage />} />
             <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/organizations" element={<OrganizationsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin', 'Instructor']} />}>

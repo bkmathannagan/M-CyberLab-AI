@@ -28,6 +28,8 @@ public interface ICyberLabDbContext
     DbSet<UserNotification> UserNotifications { get; }
     DbSet<LabSandboxInstance> LabSandboxInstances { get; }
     DbSet<LabSandboxCommand> LabSandboxCommands { get; }
+    DbSet<Organization> Organizations { get; }
+    DbSet<OrganizationMember> OrganizationMembers { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

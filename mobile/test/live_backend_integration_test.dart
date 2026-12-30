@@ -7,6 +7,7 @@ import 'package:cyberlab_ai_mobile/features/auth/data/repositories/auth_reposito
 import 'package:cyberlab_ai_mobile/features/courses/data/courses_repository.dart';
 import 'package:cyberlab_ai_mobile/features/dashboard/data/dashboard_repository.dart';
 import 'package:cyberlab_ai_mobile/features/labs/data/labs_repository.dart';
+import 'package:cyberlab_ai_mobile/features/organizations/data/organizations_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/data/profile_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/domain/entities/user_profile.dart';
 import 'package:cyberlab_ai_mobile/features/quizzes/data/quizzes_repository.dart';
@@ -171,6 +172,15 @@ void main() {
       final achievements = await achievementsRepo.fetchSummary();
       expect(achievements.totalPoints, greaterThan(0));
       expect(achievements.badges, isNotEmpty);
+
+      // 7d. Phase 5 Enterprise Organization Workspace & Plan Upgrade
+      final orgsRepo = OrganizationsRepositoryImpl(dio);
+      final createdOrg = await orgsRepo.createOrganization('Mobile SOC Team');
+      expect(createdOrg.planTier, equals('Free'));
+      expect(createdOrg.maxSeats, equals(5));
+      final upgradedOrg = await orgsRepo.updatePlan(createdOrg.id, 'Pro');
+      expect(upgradedOrg.planTier, equals('Pro'));
+      expect(upgradedOrg.maxSeats, equals(25));
 
       // 8. Automatic Refresh Token Rotation via AuthInterceptor on 401
       accessTokenStore.setToken('expired.invalid.jwt');

@@ -33,6 +33,8 @@ public sealed class CyberLabDbContext(DbContextOptions<CyberLabDbContext> option
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
     public DbSet<LabSandboxInstance> LabSandboxInstances => Set<LabSandboxInstance>();
     public DbSet<LabSandboxCommand> LabSandboxCommands => Set<LabSandboxCommand>();
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

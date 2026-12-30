@@ -152,6 +152,7 @@ public static class DependencyInjection
         services.AddScoped<IAiTutorService, Tutor.AiTutorService>();
         services.AddScoped<IAdminManagementService, Admin.AdminManagementService>();
         services.AddScoped<IAchievementsService, Achievements.AchievementsService>();
+        services.AddScoped<IOrganizationService, Organizations.OrganizationService>();
         services.AddScoped<IDatabaseInitializer, CyberLabDbContextInitializer>();
 
         return services;

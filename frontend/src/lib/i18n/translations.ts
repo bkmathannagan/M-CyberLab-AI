@@ -11,6 +11,7 @@ export interface TranslationDictionary {
     quizzes: string;
     tutor: string;
     achievements: string;
+    organizations: string;
     instructor: string;
     profile: string;
     admin: string;
@@ -130,6 +131,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       quizzes: 'Quizzes',
       tutor: 'AI Tutor',
       achievements: 'Achievements',
+      organizations: 'Organizations',
       instructor: 'Instructor Studio',
       profile: 'Profile',
       admin: 'Admin Console',
@@ -248,6 +250,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       quizzes: 'வினாடி வினாக்கள்',
       tutor: 'AI வழிகாட்டி',
       achievements: 'சாதனைகள்',
+      organizations: 'நிறுவனங்கள்',
       instructor: 'பயிற்றுவிப்பாளர் மையம்',
       profile: 'சுயவிவரம்',
       admin: 'நிர்வாக மையம்',

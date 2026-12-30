@@ -1,4 +1,4 @@
-import { BookOpen, Bot, ClipboardCheck, GraduationCap, Shield, LayoutDashboard, Terminal, Trophy, User, ShieldAlert, X } from 'lucide-react';
+import { BookOpen, Bot, Building2, ClipboardCheck, GraduationCap, Shield, LayoutDashboard, Terminal, Trophy, User, ShieldAlert, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useI18n } from '../../app/providers/I18nProvider';
@@ -22,6 +22,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { to: '/quizzes', label: t.nav.quizzes, icon: ClipboardCheck, show: true },
     { to: '/tutor', label: t.nav.tutor, icon: Bot, show: true },
     { to: '/achievements', label: t.nav.achievements, icon: Trophy, show: true },
+    { to: '/organizations', label: t.nav.organizations, icon: Building2, show: true },
     { to: '/instructor', label: t.nav.instructor, icon: GraduationCap, show: isInstructor },
     { to: '/profile', label: t.nav.profile, icon: User, show: true },
     { to: '/admin', label: t.nav.admin, icon: ShieldAlert, show: isAdmin },
