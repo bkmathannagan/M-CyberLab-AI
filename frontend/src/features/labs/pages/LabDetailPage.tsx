@@ -14,6 +14,7 @@ import { Link, useParams } from 'react-router-dom';
 import { SkeletonCard } from '../../../components/ui/FeedbackStates';
 import { extractApiErrorMessage } from '../../../lib/apiClient';
 import { completeLabTask, fetchLabDetail, startPracticeLab } from '../api/labsApi';
+import { CyberRangeTerminal } from '../components/CyberRangeTerminal';
 
 export function LabDetailPage() {
   const { labId = '' } = useParams();
@@ -171,6 +172,9 @@ export function LabDetailPage() {
           {lab.scenarioMarkdown}
         </pre>
       </div>
+
+      {/* Live Cyber Range Sandbox Terminal */}
+      <CyberRangeTerminal labId={lab.id} />
 
       {/* Tasks */}
       <div className="space-y-4">

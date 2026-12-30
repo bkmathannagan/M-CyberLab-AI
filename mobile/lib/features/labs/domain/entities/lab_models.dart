@@ -187,3 +187,70 @@ class LabTaskCompletionResult {
     );
   }
 }
+
+class LabSandboxCommandItem {
+  const LabSandboxCommandItem({
+    required this.id,
+    required this.commandText,
+    required this.outputText,
+    required this.exitCode,
+    required this.executedAtUtc,
+  });
+
+  final String id;
+  final String commandText;
+  final String outputText;
+  final int exitCode;
+  final String executedAtUtc;
+
+  factory LabSandboxCommandItem.fromJson(Map<String, dynamic> json) => LabSandboxCommandItem(
+        id: json['id'] as String? ?? '',
+        commandText: json['commandText'] as String? ?? '',
+        outputText: json['outputText'] as String? ?? '',
+        exitCode: (json['exitCode'] as num?)?.toInt() ?? 0,
+        executedAtUtc: json['executedAtUtc'] as String? ?? '',
+      );
+}
+
+class LabSandboxInstance {
+  const LabSandboxInstance({
+    required this.id,
+    required this.practiceLabId,
+    required this.status,
+    required this.runtimeMode,
+    required this.hostname,
+    required this.targetIp,
+    required this.expiresAtUtc,
+    required this.commandCount,
+    required this.suggestedCommands,
+    required this.recentCommands,
+  });
+
+  final String id;
+  final String practiceLabId;
+  final String status;
+  final String runtimeMode;
+  final String hostname;
+  final String targetIp;
+  final String expiresAtUtc;
+  final int commandCount;
+  final List<String> suggestedCommands;
+  final List<LabSandboxCommandItem> recentCommands;
+
+  factory LabSandboxInstance.fromJson(Map<String, dynamic> json) => LabSandboxInstance(
+        id: json['id'] as String? ?? '',
+        practiceLabId: json['practiceLabId'] as String? ?? '',
+        status: json['status'] as String? ?? 'Running',
+        runtimeMode: json['runtimeMode'] as String? ?? 'VirtualRange',
+        hostname: json['hostname'] as String? ?? '',
+        targetIp: json['targetIp'] as String? ?? '',
+        expiresAtUtc: json['expiresAtUtc'] as String? ?? '',
+        commandCount: (json['commandCount'] as num?)?.toInt() ?? 0,
+        suggestedCommands: (json['suggestedCommands'] as List<dynamic>? ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+        recentCommands: (json['recentCommands'] as List<dynamic>? ?? const [])
+            .map((e) => LabSandboxCommandItem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}

@@ -26,6 +26,8 @@ public interface ICyberLabDbContext
     DbSet<AdminAuditLog> AdminAuditLogs { get; }
     DbSet<Certificate> Certificates { get; }
     DbSet<UserNotification> UserNotifications { get; }
+    DbSet<LabSandboxInstance> LabSandboxInstances { get; }
+    DbSet<LabSandboxCommand> LabSandboxCommands { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

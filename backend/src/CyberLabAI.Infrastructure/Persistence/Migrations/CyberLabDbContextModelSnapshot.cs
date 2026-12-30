@@ -268,6 +268,125 @@ namespace CyberLabAI.Infrastructure.Persistence.Migrations
                     b.ToTable("CourseEnrollments", (string)null);
                 });
 
+            modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSandboxCommand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CommandText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("ExecutedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("ExitCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OutputText")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("SandboxInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SandboxInstanceId", "ExecutedAtUtc")
+                        .HasDatabaseName("IX_LabSandboxCommands_Instance_ExecutedAtUtc");
+
+                    b.ToTable("LabSandboxCommands", (string)null);
+                });
+
+            modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSandboxInstance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CommandCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContainerId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Hostname")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("PracticeLabId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RuntimeMode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("StoppedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("TargetIp")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PracticeLabId");
+
+                    b.HasIndex("UserId", "PracticeLabId", "Status")
+                        .HasDatabaseName("IX_LabSandboxInstances_User_Lab_Status");
+
+                    b.ToTable("LabSandboxInstances", (string)null);
+                });
+
             modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1415,6 +1534,34 @@ namespace CyberLabAI.Infrastructure.Persistence.Migrations
                     b.Navigation("Course");
                 });
 
+            modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSandboxCommand", b =>
+                {
+                    b.HasOne("CyberLabAI.Domain.Entities.LabSandboxInstance", "SandboxInstance")
+                        .WithMany("Commands")
+                        .HasForeignKey("SandboxInstanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SandboxInstance");
+                });
+
+            modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSandboxInstance", b =>
+                {
+                    b.HasOne("CyberLabAI.Domain.Entities.PracticeLab", "PracticeLab")
+                        .WithMany()
+                        .HasForeignKey("PracticeLabId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CyberLabAI.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PracticeLab");
+                });
+
             modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSession", b =>
                 {
                     b.HasOne("CyberLabAI.Domain.Entities.PracticeLab", "PracticeLab")
@@ -1647,6 +1794,11 @@ namespace CyberLabAI.Infrastructure.Persistence.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Lessons");
+                });
+
+            modelBuilder.Entity("CyberLabAI.Domain.Entities.LabSandboxInstance", b =>
+                {
+                    b.Navigation("Commands");
                 });
 
             modelBuilder.Entity("CyberLabAI.Domain.Entities.Lesson", b =>

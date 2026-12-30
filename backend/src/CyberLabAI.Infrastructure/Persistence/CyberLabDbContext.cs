@@ -31,6 +31,8 @@ public sealed class CyberLabDbContext(DbContextOptions<CyberLabDbContext> option
     public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
     public DbSet<Certificate> Certificates => Set<Certificate>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
+    public DbSet<LabSandboxInstance> LabSandboxInstances => Set<LabSandboxInstance>();
+    public DbSet<LabSandboxCommand> LabSandboxCommands => Set<LabSandboxCommand>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

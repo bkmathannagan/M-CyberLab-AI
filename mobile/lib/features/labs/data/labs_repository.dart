@@ -10,6 +10,9 @@ abstract class LabsRepository {
   Future<PracticeLabDetail> fetchLabDetail(String labId);
   Future<PracticeLabDetail> startLab(String labId);
   Future<LabTaskCompletionResult> completeTask(String labId, String taskId, {String? flag});
+  Future<LabSandboxInstance> startSandbox(String labId);
+  Future<String> execSandboxCommand(String labId, String command);
+  Future<LabSandboxInstance> stopSandbox(String labId);
 }
 
 class LabsRepositoryImpl implements LabsRepository {
@@ -68,6 +71,39 @@ class LabsRepositoryImpl implements LabsRepository {
         data: {'flag': flag?.trim().isNotEmpty == true ? flag!.trim() : null},
       );
       return LabTaskCompletionResult.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<LabSandboxInstance> startSandbox(String labId) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>('/v1/labs/$labId/sandbox/start');
+      return LabSandboxInstance.fromJson(response.data!);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<String> execSandboxCommand(String labId, String command) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/v1/labs/$labId/sandbox/exec',
+        data: {'command': command.trim()},
+      );
+      return response.data?['outputText'] as String? ?? '';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  @override
+  Future<LabSandboxInstance> stopSandbox(String labId) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>('/v1/labs/$labId/sandbox/stop');
+      return LabSandboxInstance.fromJson(response.data!);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

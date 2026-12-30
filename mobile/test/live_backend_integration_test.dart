@@ -144,6 +144,14 @@ void main() {
       expect(taskRes.taskCompleted, isTrue);
       expect(taskRes.completedTasksCount, greaterThanOrEqualTo(1));
 
+      // 7a. Phase 4 Live Cyber Range Sandbox Start, Command Exec & Stop
+      final sandbox = await labsRepo.startSandbox(startedLab.id);
+      expect(sandbox.status, equals('Running'));
+      final helpOutput = await labsRepo.execSandboxCommand(startedLab.id, 'help');
+      expect(helpOutput, contains('Available Cyber Range Commands'));
+      final stoppedSandbox = await labsRepo.stopSandbox(startedLab.id);
+      expect(stoppedSandbox.status, equals('Stopped'));
+
       // 7b. AI Cybersecurity Tutor Conversation & Message Flow
       final tutorRepo = TutorRepositoryImpl(dio);
       final tutorConv = await tutorRepo.createConversation(

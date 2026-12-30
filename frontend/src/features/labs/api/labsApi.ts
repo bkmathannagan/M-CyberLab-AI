@@ -80,6 +80,38 @@ export async function startPracticeLab(labId: string): Promise<PracticeLabDetail
   return data;
 }
 
+export interface LabSandboxCommandItem {
+  id: string;
+  commandText: string;
+  outputText: string;
+  exitCode: number;
+  executedAtUtc: string;
+}
+
+export interface LabSandboxInstance {
+  id: string;
+  practiceLabId: string;
+  status: 'Running' | 'Stopped' | 'Expired' | string;
+  runtimeMode: string;
+  hostname: string;
+  targetIp: string;
+  startedAtUtc: string;
+  expiresAtUtc: string;
+  stoppedAtUtc?: string | null;
+  commandCount: number;
+  suggestedCommands: string[];
+  recentCommands: LabSandboxCommandItem[];
+}
+
+export interface ExecuteSandboxCommandResult {
+  sandboxInstanceId: string;
+  commandText: string;
+  outputText: string;
+  exitCode: number;
+  executedAtUtc: string;
+  totalCommandCount: number;
+}
+
 export async function completeLabTask(
   labId: string,
   taskId: string,
@@ -89,5 +121,33 @@ export async function completeLabTask(
     `/v1/labs/${labId}/tasks/${taskId}/complete`,
     { flag: flag?.trim() ? flag.trim() : null },
   );
+  return data;
+}
+
+export async function fetchActiveSandbox(labId: string): Promise<LabSandboxInstance | null> {
+  const resp = await apiClient.get<LabSandboxInstance>(`/v1/labs/${labId}/sandbox`, {
+    validateStatus: (status) => status === 200 || status === 204,
+  });
+  return resp.status === 204 ? null : resp.data;
+}
+
+export async function startLabSandbox(labId: string): Promise<LabSandboxInstance> {
+  const { data } = await apiClient.post<LabSandboxInstance>(`/v1/labs/${labId}/sandbox/start`);
+  return data;
+}
+
+export async function execLabSandboxCommand(
+  labId: string,
+  command: string,
+): Promise<ExecuteSandboxCommandResult> {
+  const { data } = await apiClient.post<ExecuteSandboxCommandResult>(
+    `/v1/labs/${labId}/sandbox/exec`,
+    { command },
+  );
+  return data;
+}
+
+export async function stopLabSandbox(labId: string): Promise<LabSandboxInstance> {
+  const { data } = await apiClient.post<LabSandboxInstance>(`/v1/labs/${labId}/sandbox/stop`);
   return data;
 }

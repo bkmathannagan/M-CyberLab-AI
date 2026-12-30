@@ -148,6 +148,7 @@ public static class DependencyInjection
         services.AddScoped<ICourseService, Courses.CourseService>();
         services.AddScoped<IQuizService, Quizzes.QuizService>();
         services.AddScoped<IPracticeLabService, Labs.PracticeLabService>();
+        services.AddScoped<ICyberRangeService, Labs.CyberRangeService>();
         services.AddScoped<IAiTutorService, Tutor.AiTutorService>();
         services.AddScoped<IAdminManagementService, Admin.AdminManagementService>();
         services.AddScoped<IAchievementsService, Achievements.AchievementsService>();
