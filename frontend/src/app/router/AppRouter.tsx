@@ -12,6 +12,7 @@ import { LandingPage } from '../../features/landing/LandingPage';
 import { ProfilePage } from '../../features/profile/pages/ProfilePage';
 import { QuizDetailPage } from '../../features/quizzes/pages/QuizDetailPage';
 import { QuizzesCatalogPage } from '../../features/quizzes/pages/QuizzesCatalogPage';
+import { TutorPage } from '../../features/tutor/pages/TutorPage';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
@@ -31,6 +32,7 @@ export function AppRouter() {
             <Route path="/labs/:labId" element={<LabDetailPage />} />
             <Route path="/quizzes" element={<QuizzesCatalogPage />} />
             <Route path="/quizzes/:quizId" element={<QuizDetailPage />} />
+            <Route path="/tutor" element={<TutorPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']} />}>

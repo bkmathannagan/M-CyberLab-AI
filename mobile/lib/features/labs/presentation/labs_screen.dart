@@ -18,6 +18,11 @@ class LabsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(strings.navLabs),
         actions: [
+          IconButton(
+            tooltip: strings.navTutor,
+            icon: const Icon(Icons.smart_toy_outlined),
+            onPressed: () => context.push('/tutor'),
+          ),
           TextButton.icon(
             onPressed: () => context.push('/quizzes'),
             icon: const Icon(Icons.quiz_outlined, size: 18),

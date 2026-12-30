@@ -9,6 +9,7 @@ export interface TranslationDictionary {
     courses: string;
     labs: string;
     quizzes: string;
+    tutor: string;
     profile: string;
     admin: string;
     login: string;
@@ -125,6 +126,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       courses: 'Courses',
       labs: 'Practice Labs',
       quizzes: 'Quizzes',
+      tutor: 'AI Tutor',
       profile: 'Profile',
       admin: 'Admin Console',
       login: 'Sign In',
@@ -240,6 +242,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       courses: 'பாடநெறிகள்',
       labs: 'பயிற்சி ஆய்வகங்கள்',
       quizzes: 'வினாடி வினாக்கள்',
+      tutor: 'AI வழிகாட்டி',
       profile: 'சுயவிவரம்',
       admin: 'நிர்வாக மையம்',
       login: 'உள்நுழை',

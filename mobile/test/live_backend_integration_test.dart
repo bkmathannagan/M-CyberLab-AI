@@ -9,6 +9,7 @@ import 'package:cyberlab_ai_mobile/features/labs/data/labs_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/data/profile_repository.dart';
 import 'package:cyberlab_ai_mobile/features/profile/domain/entities/user_profile.dart';
 import 'package:cyberlab_ai_mobile/features/quizzes/data/quizzes_repository.dart';
+import 'package:cyberlab_ai_mobile/features/tutor/data/tutor_repository.dart';
 
 class _TestSecureStorage implements TokenStorage {
   String? _value;
@@ -141,6 +142,20 @@ void main() {
       final taskRes = await labsRepo.completeTask(startedLab.id, checklistTask.id);
       expect(taskRes.taskCompleted, isTrue);
       expect(taskRes.completedTasksCount, greaterThanOrEqualTo(1));
+
+      // 7b. AI Cybersecurity Tutor Conversation & Message Flow
+      final tutorRepo = TutorRepositoryImpl(dio);
+      final tutorConv = await tutorRepo.createConversation(
+        topic: 'OWASP Top 10',
+        initialPrompt: 'How do I prevent SQL Injection?',
+      );
+      expect(tutorConv.messages.length, equals(2));
+      final tutorReply = await tutorRepo.sendMessage(
+        tutorConv.id,
+        'Why use HttpOnly cookies for refresh tokens?',
+      );
+      expect(tutorReply.assistantMessage.content, isNotEmpty);
+      await tutorRepo.deleteConversation(tutorConv.id);
 
       // 8. Automatic Refresh Token Rotation via AuthInterceptor on 401
       accessTokenStore.setToken('expired.invalid.jwt');

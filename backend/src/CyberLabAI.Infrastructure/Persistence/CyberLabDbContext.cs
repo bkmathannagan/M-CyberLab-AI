@@ -26,6 +26,9 @@ public sealed class CyberLabDbContext(DbContextOptions<CyberLabDbContext> option
     public DbSet<PracticeLab> PracticeLabs => Set<PracticeLab>();
     public DbSet<LabTask> LabTasks => Set<LabTask>();
     public DbSet<LabSession> LabSessions => Set<LabSession>();
+    public DbSet<TutorConversation> TutorConversations => Set<TutorConversation>();
+    public DbSet<TutorMessage> TutorMessages => Set<TutorMessage>();
+    public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

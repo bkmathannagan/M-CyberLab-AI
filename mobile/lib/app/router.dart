@@ -16,6 +16,7 @@ import '../features/profile/presentation/profile_screen.dart';
 import '../features/quizzes/presentation/quiz_detail_screen.dart';
 import '../features/quizzes/presentation/quizzes_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/tutor/presentation/tutor_screen.dart';
 
 class _MainShell extends ConsumerWidget {
   const _MainShell({required this.navigationShell});
@@ -104,6 +105,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/tutor',
+        builder: (context, state) => const TutorScreen(),
       ),
       GoRoute(
         path: '/quizzes',

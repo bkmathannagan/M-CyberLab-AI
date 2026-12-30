@@ -137,6 +137,8 @@ public static class DependencyInjection
                 policy.RequireAuthenticatedUser());
 
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
+        services.Configure<Tutor.AiTutorOptions>(configuration.GetSection(Tutor.AiTutorOptions.SectionName));
+        services.AddHttpClient("AiTutor", client => client.Timeout = TimeSpan.FromSeconds(20));
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserProfileService, UserProfileService>();
@@ -144,6 +146,8 @@ public static class DependencyInjection
         services.AddScoped<ICourseService, Courses.CourseService>();
         services.AddScoped<IQuizService, Quizzes.QuizService>();
         services.AddScoped<IPracticeLabService, Labs.PracticeLabService>();
+        services.AddScoped<IAiTutorService, Tutor.AiTutorService>();
+        services.AddScoped<IAdminManagementService, Admin.AdminManagementService>();
         services.AddScoped<IDatabaseInitializer, CyberLabDbContextInitializer>();
 
         return services;
