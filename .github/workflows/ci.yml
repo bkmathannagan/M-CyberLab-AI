@@ -1,0 +1,57 @@
+name: CyberLab AI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (.NET 10 Build & Unit Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore & Build
+        working-directory: backend
+        run: dotnet build CyberLabAI.slnx --configuration Release
+      - name: Run Domain & Application Unit Tests
+        working-directory: backend
+        run: |
+          dotnet test tests/CyberLabAI.Domain.Tests/CyberLabAI.Domain.Tests.csproj --configuration Release --no-build
+          dotnet test tests/CyberLabAI.Application.Tests/CyberLabAI.Application.Tests.csproj --configuration Release --no-build
+
+  frontend:
+    name: Frontend (React + TypeScript Lint & Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install, Lint & Build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+  mobile:
+    name: Mobile (Flutter Analyze & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+      - name: Pub Get, Analyze & Unit Tests
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test

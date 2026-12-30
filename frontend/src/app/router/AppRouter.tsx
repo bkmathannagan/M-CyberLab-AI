@@ -1,11 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../../components/layout/AppLayout';
+import { AchievementsPage } from '../../features/achievements/pages/AchievementsPage';
 import { AdminPage } from '../../features/admin/pages/AdminPage';
+import { ForgotPasswordPage } from '../../features/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '../../features/auth/pages/LoginPage';
 import { RegisterPage } from '../../features/auth/pages/RegisterPage';
+import { ResetPasswordPage } from '../../features/auth/pages/ResetPasswordPage';
+import { VerifyEmailPage } from '../../features/auth/pages/VerifyEmailPage';
 import { CourseDetailPage } from '../../features/courses/pages/CourseDetailPage';
 import { CoursesCatalogPage } from '../../features/courses/pages/CoursesCatalogPage';
 import { DashboardPage } from '../../features/dashboard/pages/DashboardPage';
+import { InstructorStudioPage } from '../../features/instructor/pages/InstructorStudioPage';
 import { LabDetailPage } from '../../features/labs/pages/LabDetailPage';
 import { LabsCatalogPage } from '../../features/labs/pages/LabsCatalogPage';
 import { LandingPage } from '../../features/landing/LandingPage';
@@ -22,6 +27,9 @@ export function AppRouter() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
@@ -33,7 +41,12 @@ export function AppRouter() {
             <Route path="/quizzes" element={<QuizzesCatalogPage />} />
             <Route path="/quizzes/:quizId" element={<QuizDetailPage />} />
             <Route path="/tutor" element={<TutorPage />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+
+            <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin', 'Instructor']} />}>
+              <Route path="/instructor" element={<InstructorStudioPage />} />
+            </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['SuperAdmin', 'Admin']} />}>
               <Route path="/admin" element={<AdminPage />} />

@@ -114,6 +114,15 @@ export function LoginPage() {
               placeholder="••••••••••••"
             />
 
+            <div className="flex justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-[#8B5CF6] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
             <Button type="submit" className="w-full" isLoading={loginMutation.isPending}>
               {loginMutation.isPending ? t.auth.signingIn : t.auth.signInButton}
             </Button>

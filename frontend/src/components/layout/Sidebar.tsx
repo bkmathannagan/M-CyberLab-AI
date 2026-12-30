@@ -1,4 +1,4 @@
-import { BookOpen, Bot, ClipboardCheck, Shield, LayoutDashboard, Terminal, User, ShieldAlert, X } from 'lucide-react';
+import { BookOpen, Bot, ClipboardCheck, GraduationCap, Shield, LayoutDashboard, Terminal, Trophy, User, ShieldAlert, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useI18n } from '../../app/providers/I18nProvider';
@@ -13,6 +13,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { t } = useI18n();
 
   const isAdmin = hasAnyRole(['SuperAdmin', 'Admin']);
+  const isInstructor = hasAnyRole(['SuperAdmin', 'Admin', 'Instructor']);
 
   const navItems = [
     { to: '/dashboard', label: t.nav.dashboard, icon: LayoutDashboard, show: true },
@@ -20,6 +21,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     { to: '/labs', label: t.nav.labs, icon: Terminal, show: true },
     { to: '/quizzes', label: t.nav.quizzes, icon: ClipboardCheck, show: true },
     { to: '/tutor', label: t.nav.tutor, icon: Bot, show: true },
+    { to: '/achievements', label: t.nav.achievements, icon: Trophy, show: true },
+    { to: '/instructor', label: t.nav.instructor, icon: GraduationCap, show: isInstructor },
     { to: '/profile', label: t.nav.profile, icon: User, show: true },
     { to: '/admin', label: t.nav.admin, icon: ShieldAlert, show: isAdmin },
   ].filter((item) => item.show);

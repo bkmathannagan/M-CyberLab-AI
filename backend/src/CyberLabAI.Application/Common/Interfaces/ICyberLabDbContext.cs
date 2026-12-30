@@ -24,6 +24,8 @@ public interface ICyberLabDbContext
     DbSet<TutorConversation> TutorConversations { get; }
     DbSet<TutorMessage> TutorMessages { get; }
     DbSet<AdminAuditLog> AdminAuditLogs { get; }
+    DbSet<Certificate> Certificates { get; }
+    DbSet<UserNotification> UserNotifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

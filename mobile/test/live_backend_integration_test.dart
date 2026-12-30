@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cyberlab_ai_mobile/core/network/dio_client.dart';
 import 'package:cyberlab_ai_mobile/core/storage/secure_token_storage.dart';
+import 'package:cyberlab_ai_mobile/features/achievements/data/achievements_repository.dart';
 import 'package:cyberlab_ai_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:cyberlab_ai_mobile/features/courses/data/courses_repository.dart';
 import 'package:cyberlab_ai_mobile/features/dashboard/data/dashboard_repository.dart';
@@ -156,6 +157,12 @@ void main() {
       );
       expect(tutorReply.assistantMessage.content, isNotEmpty);
       await tutorRepo.deleteConversation(tutorConv.id);
+
+      // 7c. Achievements, Badges & Leaderboard
+      final achievementsRepo = AchievementsRepositoryImpl(dio);
+      final achievements = await achievementsRepo.fetchSummary();
+      expect(achievements.totalPoints, greaterThan(0));
+      expect(achievements.badges, isNotEmpty);
 
       // 8. Automatic Refresh Token Rotation via AuthInterceptor on 401
       accessTokenStore.setToken('expired.invalid.jwt');
